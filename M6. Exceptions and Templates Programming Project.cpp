@@ -12,7 +12,7 @@ int main() {
         cout << "Choice: ";
         cin >> choice;
 
-        cin.ignore(); // clear newline
+        cin.ignore();
 
         if (choice == 1) {
             string name, date;
