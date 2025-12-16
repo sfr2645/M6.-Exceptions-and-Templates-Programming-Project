@@ -73,7 +73,7 @@ int main() {
             cout << "Enter required training hours: "; cin >> required;
             cout << "Enter attended training hours: "; cin >> attended;
 
-            TeamLeader tl(name, to_string(empNum), "2023-01-01", shift, rate, bonus, required, attended);
+            TeamLeader tl(name, to_string(empNum), "2023-02-01", shift, rate, bonus, required, attended);
             cout << "\nTeam Leader added:\n";
             tl.printTeamLeader();
         }
