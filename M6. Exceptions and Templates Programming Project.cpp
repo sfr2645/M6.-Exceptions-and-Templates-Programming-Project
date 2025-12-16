@@ -1,84 +1,107 @@
 // M6. Exceptions and Templates Programming Project.cpp : This file contains the 'main' function. Program execution begins and ends there.
 //
+#include <iostream>
+#include <stdexcept>
+#include <vector>
+using namespace std;
 
+template <typename T>
+class NumberArray {
+private:
+    T* arr;
+    int size;
+
+public:
+    NumberArray(int n) : size(n) {
+        arr = new T[n];
+        for (int i = 0; i < n; i++)
+            arr[i] = 0; // initialize array with default value
+    }
+
+    ~NumberArray() {
+        delete[] arr;
+        cout << "Destructor is running" << endl;
+    }
+
+    void storeNumber(T value, int index) {
+        if (index < 0 || index >= size) {
+            throw out_of_range("The index is out of the bounds of the array, number not stored");
+        }
+        arr[index] = value;
+    }
+
+    T retrieveNumber(int index) const {
+        if (index < 0 || index >= size) {
+            throw out_of_range("The index is out of the bounds of the array, cannot retrieve number");
+        }
+        return arr[index];
+    }
+
+    T highestNum() const {
+        T max = arr[0];
+        for (int i = 1; i < size; i++)
+            if (arr[i] > max) max = arr[i];
+        return max;
+    }
+
+    T lowestNum() const {
+        T min = arr[0];
+        for (int i = 1; i < size; i++)
+            if (arr[i] < min) min = arr[i];
+        return min;
+    }
+
+    double averageNum() const {
+        double sum = 0;
+        for (int i = 0; i < size; i++)
+            sum += arr[i];
+        return sum / size;
+    }
+
+    void printArray() const {
+        for (int i = 0; i < size; i++)
+            cout << arr[i] << " ";
+        cout << endl;
+    }
+};
+
+// Client program
 int main() {
-    int choice;
-    do {
-        cout << "\n--- Employee Menu ---\n";
-        cout << "1. Add Production Worker\n";
-        cout << "2. Add Shift Supervisor\n";
-        cout << "3. Add Team Leader\n";
-        cout << "4. Exit\n";
-        cout << "Choice: ";
-        cin >> choice;
+    NumberArray<int> intArray(15);
+    NumberArray<double> doubleArray(15);
 
-        cin.ignore();
+    // Fill arrays with sample data
+    int intData[15] = { 62,62,95,19,47,39,27,40,48,13,61,44,45,62,16 };
+    double doubleData[15] = { 23.6,88.8,60.4,41.3,53.5,8.1,45.5,75.9,37.1,55.2,72.7,15.5,0.1,21.5,70.1 };
 
-        if (choice == 1) {
-            string name, date;
-            int empNum, shift;
-            double rate;
-
-            cout << "Enter name: ";
-            getline(cin, name);
-
-            while (true) {
-                try {
-                    cout << "Enter employee number (0-9999): ";
-                    cin >> empNum;
-                    cout << "Enter shift (1-Day, 2-Night): ";
-                    cin >> shift;
-                    cout << "Enter hourly pay rate: ";
-                    cin >> rate;
-
-                    ProductionWorker pw(name, empNum, "2023-01-01", shift, rate);
-                    cout << "\nProduction Worker added:\n";
-                    pw.printProductionWorker();
-                    break;
-                }
-                catch (InvalidEmployeeNumber& e) {
-                    cout << "Error: " << e.what() << endl;
-                }
-                catch (InvalidShift& e) {
-                    cout << "Error: " << e.what() << endl;
-                }
-                catch (InvalidPayRate& e) {
-                    cout << "Error: " << e.what() << endl;
-                }
-            }
+    try {
+        for (int i = 0; i < 15; i++) {
+            intArray.storeNumber(intData[i], i);
+            doubleArray.storeNumber(doubleData[i], i);
         }
 
-        else if (choice == 2) {
-            string name, date;
-            int empNum;
-            double salary, bonus;
-            cout << "Enter name: "; cin.ignore(); getline(cin, name);
-            cout << "Enter employee number: "; cin >> empNum;
-            cout << "Enter annual salary: "; cin >> salary;
-            cout << "Enter annual bonus: "; cin >> bonus;
-            ShiftSupervisor ss(name, to_string(empNum), "2023-01-01", salary, bonus);
-            cout << "\nShift Supervisor added:\n";
-            ss.printShiftSupervisor();
-        }
+        // Test out-of-bounds exception
+        intArray.storeNumber(100, 20);
+    }
+    catch (out_of_range& e) {
+        cout << "Integer Array Error: " << e.what() << endl;
+    }
 
-        else if (choice == 3) {
-            string name, date;
-            int empNum, shift, required, attended;
-            double rate, bonus;
-            cout << "Enter name: "; cin.ignore(); getline(cin, name);
-            cout << "Enter employee number: "; cin >> empNum;
-            cout << "Enter shift (1-Day,2-Night): "; cin >> shift;
-            cout << "Enter hourly rate: "; cin >> rate;
-            cout << "Enter monthly bonus: "; cin >> bonus;
-            cout << "Enter required training hours: "; cin >> required;
-            cout << "Enter attended training hours: "; cin >> attended;
+    try {
+        doubleArray.retrieveNumber(20);
+    }
+    catch (out_of_range& e) {
+        cout << "Double Array Error: " << e.what() << endl;
+    }
 
-            TeamLeader tl(name, to_string(empNum), "2023-02-01", shift, rate, bonus, required, attended);
-            cout << "\nTeam Leader added:\n";
-            tl.printTeamLeader();
-        }
+    // Display array stats
+    cout << "Integer Array:" << endl;
+    intArray.printArray();
+    cout << "Min: " << intArray.lowestNum() << ", Max: " << intArray.highestNum() << ", Avg: " << intArray.averageNum() << endl;
 
-    } while (choice != 4);
+    cout << "Double Array:" << endl;
+    doubleArray.printArray();
+    cout << "Min: " << doubleArray.lowestNum() << ", Max: " << doubleArray.highestNum() << ", Avg: " << doubleArray.averageNum() << endl;
 
     return 0;
 }
